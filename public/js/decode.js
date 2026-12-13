@@ -204,3 +204,84 @@ export function tafPeriodTitle(f) {
 export function tafCategory(f) {
   return flightCategory(ceiling(f.clouds, f.vertVis), parseVis(f.visib));
 }
+
+/**
+ * What a TAF says for a given moment (epoch seconds).
+ * Returns { base, temps } where base is the prevailing conditions (initial/FM, with
+ * any BECMG changes that have started merged in) and temps are TEMPO/PROB groups in force.
+ */
+export function tafAt(taf, t) {
+  if (!taf?.fcsts?.length || t < taf.validTimeFrom || t > taf.validTimeTo) return null;
+  let base = null;
+  const temps = [];
+  for (const f of taf.fcsts) {
+    const ch = f.fcstChange;
+    const temporary = ch === 'TEMPO' || ch === 'PROB' || f.probability;
+    if (temporary) {
+      if (f.timeFrom <= t && t < f.timeTo) temps.push(f);
+    } else if (!ch || ch === 'FM') {
+      if (f.timeFrom <= t) base = { ...f };
+    } else if (ch === 'BECMG' && base && f.timeFrom <= t) {
+      for (const [k, v] of Object.entries(f)) {
+        if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length) && !['timeFrom', 'timeTo', 'timeBec', 'fcstChange'].includes(k)) base[k] = v;
+      }
+    }
+  }
+  return base ? { base, temps } : null;
+}
+
+/** One-line plain summary of a forecast/observation group. */
+export function conditionsText(f) {
+  const parts = [];
+  if (f.wspd != null) parts.push(windText(f.wdir, f.wspd, f.wgst).replace(/^(\d{3}°)/, 'wind $1'));
+  if (f.visib != null) parts.push(`visibility ${visText(f.visib).replace('statute miles', 'SM').replace('statute mile', 'SM')}`);
+  const wx = decodeWx(f.wxString);
+  if (wx.length) parts.push(wx.join(', '));
+  const c = ceiling(f.clouds, f.vertVis);
+  parts.push(c == null ? 'no ceiling' : `ceiling ${c.toLocaleString('en-US')} ft`);
+  return parts.join(', ');
+}
+
+/** Linear interpolation of a winds-aloft profile ({altFt,dir,kt,tempC}[]) at an altitude. */
+export function windAtAlt(levels, altFt) {
+  if (!levels?.length) return null;
+  const L = [...levels].sort((a, b) => a.altFt - b.altFt);
+  if (altFt <= L[0].altFt) return { ...L[0], altFt };
+  if (altFt >= L[L.length - 1].altFt) return { ...L[L.length - 1], altFt };
+  for (let i = 0; i < L.length - 1; i++) {
+    const a = L[i], b = L[i + 1];
+    if (altFt >= a.altFt && altFt <= b.altFt) {
+      const f = (altFt - a.altFt) / (b.altFt - a.altFt);
+      // interpolate as vectors so 350°→010° works
+      const toV = (l) => [l.kt * Math.sin((l.dir * Math.PI) / 180), l.kt * Math.cos((l.dir * Math.PI) / 180)];
+      const [ax, ay] = toV(a), [bx, by] = toV(b);
+      const x = ax + f * (bx - ax), y = ay + f * (by - ay);
+      return {
+        altFt, kt: Math.round(Math.hypot(x, y)),
+        dir: Math.round(((Math.atan2(x, y) * 180) / Math.PI + 360) % 360),
+        tempC: Math.round(a.tempC + f * (b.tempC - a.tempC)),
+      };
+    }
+  }
+  return null;
+}
+
+/** Lowest altitude (ft MSL) where the profile crosses 0°C, or null if all below/above. */
+export function freezingLevel(levels, sfc = null) {
+  const L = [...(levels || [])].sort((a, b) => a.altFt - b.altFt);
+  if (sfc) L.unshift(sfc);
+  if (!L.length) return null;
+  if (L[0].tempC <= 0) return 0; // at or below the lowest level: treat as surface
+  for (let i = 0; i < L.length - 1; i++) {
+    if (L[i].tempC > 0 && L[i + 1].tempC <= 0) {
+      const f = L[i].tempC / (L[i].tempC - L[i + 1].tempC);
+      return Math.round((L[i].altFt + f * (L[i + 1].altFt - L[i].altFt)) / 100) * 100;
+    }
+  }
+  return null;
+}
+
+/** Headwind (+) / tailwind (−) component for a true course. */
+export function headwind(windDir, windKt, courseTrue) {
+  return windKt * Math.cos(((windDir - courseTrue) * Math.PI) / 180);
+}

@@ -1,8 +1,8 @@
 // App shell cache. Weather data is network-first with a cached fallback
 // so the last briefing is still readable with no signal.
-const SHELL = 'lighthouse-shell-v1';
+const SHELL = 'lighthouse-shell-v2';
 const DATA = 'lighthouse-data-v1';
-const ASSETS = ['/', '/index.html', '/style.css', '/js/app.js', '/js/decode.js', '/manifest.webmanifest', '/icons/icon-192.png'];
+const ASSETS = ['/', '/index.html', '/style.css', '/js/app.js', '/js/decode.js', '/js/util.js', '/js/geo.js', '/js/brief.js', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

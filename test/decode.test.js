@@ -50,3 +50,26 @@ test('density altitude', () => {
   const hot = d.altitudes(1609, 30, 30.10); // Denver-ish summer
   assert.ok(hot.da > 8000 && hot.da < 9500, String(hot.da));
 });
+
+test('tafAt picks FM and TEMPO', () => {
+  const taf = { validTimeFrom: 0, validTimeTo: 1000, fcsts: [
+    { timeFrom: 0, timeTo: 500, fcstChange: null, wdir: 180, wspd: 5, visib: '6+', clouds: [{ cover: 'BKN', base: 2000 }] },
+    { timeFrom: 100, timeTo: 200, fcstChange: 'TEMPO', visib: '2', clouds: [{ cover: 'OVC', base: 800 }] },
+    { timeFrom: 500, timeTo: 1000, fcstChange: 'FM', wdir: 270, wspd: 10, visib: '6+', clouds: [{ cover: 'SCT', base: 5000 }] },
+    { timeFrom: 700, timeTo: 800, timeBec: 800, fcstChange: 'BECMG', wdir: 300, wspd: 15, clouds: [] },
+  ] };
+  const a = d.tafAt(taf, 150);
+  assert.equal(a.base.wdir, 180); assert.equal(a.temps.length, 1);
+  assert.equal(d.tafAt(taf, 600).base.wdir, 270);
+  const b = d.tafAt(taf, 900).base;
+  assert.equal(b.wdir, 300); assert.equal(b.clouds[0].cover, 'SCT');
+  assert.equal(d.tafAt(taf, 2000), null);
+});
+
+test('winds aloft helpers', () => {
+  const lv = [{ altFt: 3000, dir: 350, kt: 20, tempC: 5 }, { altFt: 6000, dir: 10, kt: 20, tempC: -1 }];
+  const w = d.windAtAlt(lv, 4500);
+  assert.ok(w.dir === 0 || w.dir === 360, String(w.dir));
+  assert.equal(d.freezingLevel(lv), 5500);
+  assert.ok(Math.abs(d.headwind(360, 20, 0) - 20) < 0.01);
+});

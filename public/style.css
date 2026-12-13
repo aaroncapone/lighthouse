@@ -52,3 +52,32 @@ details summary::-webkit-details-marker { display: none; }
 details summary::after { content: ' ▾'; color: var(--muted); }
 .hist { margin-top: 10px; }
 .rwy + details { margin-top: 8px; }
+.bform .frow { display: flex; gap: 8px; margin-bottom: 8px; }
+.bform label { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+.bform input, .settings input { background: #0a1020; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; font-size: 16px; width: 100%; }
+.bform input[maxlength="4"] { text-transform: uppercase; }
+button.primary { width: 100%; background: var(--accent); color: #111; border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 700; margin-top: 4px; }
+.settings { margin-top: 10px; }
+.rundown { list-style: none; padding: 0; margin: 10px 0 0; }
+.rundown li { padding: 8px 10px 8px 12px; border-left: 4px solid var(--vfr); background: #0f1729; border-radius: 8px; margin-bottom: 8px; }
+.rundown li.lv-caution { border-left-color: var(--warn); }
+.rundown li.lv-warn { border-left-color: var(--ifr); }
+.rundown a, .block a.inl, .block p a { color: var(--accent); }
+.hz.lv-warn { border-left: 4px solid var(--ifr); } .hz.lv-caution { border-left: 4px solid var(--warn); }
+.dim { opacity: .6; }
+.scroll { overflow-x: auto; }
+.wt { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.wt th, .wt td { padding: 6px 8px; text-align: left; white-space: nowrap; border-top: 1px solid var(--line); }
+.wt th { font-weight: 600; font-size: 13px; color: var(--muted); }
+.wt tr.cruise td { background: rgba(255,204,77,.12); font-weight: 600; }
+.wt tr.fz td { color: #7cc4ff; }
+.raw.prose { font-family: inherit; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip.q { font-size: 13px; }
+#chatlog { display: flex; flex-direction: column; gap: 8px; }
+.msg { padding: 10px 12px; border-radius: 12px; max-width: 92%; }
+.msg.user { align-self: flex-end; background: #24345a; }
+.msg.assistant { align-self: flex-start; background: #0f1729; border: 1px solid var(--line); }
+.msg.pending { color: var(--muted); }
+.msg ul { margin: 4px 0; padding-left: 18px; }
+#askq { text-transform: none; font-size: 16px; }
