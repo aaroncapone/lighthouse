@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lighthouse">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <title>Lighthouse</title>
+</head>
+<body>
+  <header class="top">
+    <a href="#/" class="brand"><span class="beam"></span>Lighthouse</a>
+    <button id="zulu" class="chip" title="Toggle Zulu / local time">Local</button>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs">
+    <a href="#/" data-tab="airports">Airports</a>
+    <a href="#/brief" data-tab="brief">Briefing</a>
+  </nav>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
